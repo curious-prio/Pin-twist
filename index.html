@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pin Twist — Discover Ideas. Get Inspired.</title>
+  <style>
+    :root {
+      --orange: #ff5a00;
+      --orange-dark: #e14d00;
+      --orange-soft: #fff2ea;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --bg: #ffffff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); }
+
+    /* Offline Page */
+    #offlineScreen {
+      display: none;
+      min-height: 100vh;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      text-align: center;
+      padding: 24px;
+      background: #ffffff;
+    }
+    #offlineScreen svg { width: 280px; max-width: 85%; margin-bottom: 18px; }
+    #offlineScreen h2 { font-size: 28px; color: #5b7594; margin-bottom: 10px; font-weight: 700; }
+    #offlineScreen p { color: #7a869a; font-size: 15px; line-height: 1.5; max-width: 400px; margin-bottom: 20px; }
+    #offlineScreen button {
+      background: #5b7594; color: #fff; border: none; padding: 10px 22px;
+      border-radius: 999px; font-weight: 600; cursor: pointer;
+    }
+
+    /* Topbar */
+    .topbar {
+      position: sticky; top: 0; z-index: 30; background: rgba(255,255,255,0.96);
+      backdrop-filter: blur(8px); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 20px; gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-size: 22px; font-weight: 800; cursor: pointer; }
+    .brand span { color: var(--orange); }
+    .nav { display: flex; gap: 6px; flex-wrap: wrap; }
+    .nav button {
+      background: transparent; border: none; padding: 8px 14px; border-radius: 999px;
+      font-size: 14px; font-weight: 600; color: var(--text); cursor: pointer;
+    }
+    .nav button.active, .nav button:hover { background: var(--orange-soft); color: var(--orange); }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .btn-orange {
+      background: var(--orange); color: #fff; border: none; padding: 9px 16px;
+      border-radius: 999px; font-weight: 600; font-size: 13px; cursor: pointer;
+    }
+    .btn-orange:hover { background: var(--orange-dark); }
+    .btn-ghost {
+      background: #f3f4f6; color: var(--text); border: none; padding: 9px 14px;
+      border-radius: 999px; font-weight: 600; font-size: 13px; cursor: pointer;
+    }
+
+    /* Layout */
+    .layout { display: grid; grid-template-columns: 225px 1fr; min-height: calc(100vh - 59px); }
+    .sidebar {
+      border-right: 1px solid var(--border); padding: 16px 12px;
+      display: flex; flex-direction: column; gap: 4px; background: #fff;
+    }
+    .side-btn {
+      width: 100%; text-align: left; background: transparent; border: none;
+      padding: 10px 12px; border-radius: 10px; font-size: 14px; font-weight: 600;
+      color: var(--text); cursor: pointer;
+    }
+    .side-btn.active, .side-btn:hover { background: var(--orange-soft); color: var(--orange); }
+    .ai-card {
+      margin-top: 14px; background: var(--orange-soft); border: 1px solid #ffd8c2;
+      border-radius: 16px; padding: 14px; text-align: center;
+    }
+    .ai-card h4 { font-size: 14px; margin-bottom: 4px; }
+    .ai-card p { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+
+    /* Main */
+    .main { padding: 26px 24px; max-width: 1220px; width: 100%; }
+    .hero { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
+    .hero-left { max-width: 640px; }
+    .hero-left h1 { font-size: 48px; line-height: 1.04; font-weight: 900; }
+    .hero-left h1 span { color: var(--orange); }
+    .hero-left h2 { font-size: 24px; margin: 10px 0 6px; font-weight: 800; }
+    .hero-left p { color: var(--muted); font-size: 15px; margin-bottom: 16px; }
+    .search-box {
+      display: flex; border: 1px solid var(--border); border-radius: 999px;
+      padding: 4px; background: #fff; max-width: 560px; box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+    }
+    .search-box input {
+      flex: 1; border: none; outline: none; padding: 10px 16px; font-size: 14px; border-radius: 999px;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .chip {
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: #f3f4f6; border: 1px solid transparent; cursor: pointer;
+    }
+    .chip.active { background: var(--orange-soft); color: var(--orange); border-color: #ffcba8; }
+
+    .hero-art {
+      background: var(--orange-soft); border-radius: 28px; padding: 22px 26px;
+      display: flex; align-items: center; gap: 14px;
+    }
+    .hero-art .tagline { font-weight: 800; color: #111827; line-height: 1.35; font-size: 16px; }
+
+    /* Categories */
+    .cat-row {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 12px; margin: 24px 0;
+    }
+    .cat-card {
+      border: 1px solid var(--border); border-radius: 16px; overflow: hidden;
+      background: #fff; cursor: pointer; transition: transform 0.15s;
+    }
+    .cat-card:hover { transform: translateY(-2px); }
+    .cat-top { height: 74px; }
+    .c-art { background: linear-gradient(135deg, #cbd5e1, #475569); }
+    .c-elec { background: linear-gradient(135deg, #0f172a, #2563eb); }
+    .c-design { background: linear-gradient(135deg, #fde68a, #92400e); }
+    .c-prog { background: linear-gradient(135deg, #1e1b4b, #4f46e5); }
+    .c-craft { background: linear-gradient(135deg, #fed7aa, #c2410c); }
+    .cat-body { padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; }
+    .cat-body h4 { font-size: 14px; }
+    .cat-body small { color: var(--muted); font-size: 12px; }
+
+    /* Pins Masonry */
+    .pins-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 14px;
+    }
+    .pin-card {
+      border: 1px solid var(--border); border-radius: 16px; overflow: hidden;
+      background: #fff; display: flex; flex-direction: column;
+    }
+    .pin-cover {
+      height: 185px; padding: 14px; color: #fff; display: flex;
+      flex-direction: column; justify-content: space-between; font-weight: 700;
+    }
+    .pin-meta { padding: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .pin-meta small { color: var(--muted); font-size: 12px; }
+    .save-btn {
+      background: var(--orange-soft); color: var(--orange); border: none;
+      padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: 12px; cursor: pointer;
+    }
+    .save-btn.saved { background: var(--orange); color: #fff; }
+
+    /* Modals */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; z-index: 60;
+      background: rgba(17,24,39,0.55); align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: 20px; width: 100%; max-width: 440px;
+      padding: 24px; box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+    }
+    .modal h3 { font-size: 20px; margin-bottom: 6px; }
+    .modal p { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+    .field input, .field select, .field textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+      border-radius: 10px; font-size: 14px; outline: none;
+    }
+    .toggle-row { display: flex; gap: 8px; margin-bottom: 12px; }
+    .toggle-row button {
+      flex: 1; padding: 8px; border-radius: 10px; border: 1px solid var(--border);
+      background: #f9fafb; font-weight: 600; cursor: pointer; font-size: 13px;
+    }
+    .toggle-row button.active { background: var(--orange-soft); color: var(--orange); border-color: #ffcba8; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+
+    /* Profile Banner */
+    .profile-box {
+      display: none; background: var(--orange-soft); border: 1px solid #ffd8c2;
+      border-radius: 18px; padding: 18px 20px; margin-bottom: 20px;
+      justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+    }
+    .profile-box.show { display: flex; }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; z-index: 90;
+      background: #111827; color: #fff; padding: 11px 16px; border-radius: 12px;
+      font-size: 13px; font-weight: 600; display: none;
+    }
+    .toast.show { display: block; }
+
+    @media (max-width: 820px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar, .nav { display: none; }
+      .hero-left h1 { font-size: 36px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Offline Screen -->
+  <section id="offlineScreen">
+    <svg viewBox="0 0 300 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="205" cy="48" r="26" fill="#eef4fb"/>
+      <path d="M55 135 Q150 120 245 135" stroke="#5b7594" stroke-width="4" stroke-linecap="round"/>
+      <g transform="rotate(14 145 112)">
+        <path d="M78 112 L198 112 L176 142 L98 142 Z" fill="#f3f7fc" stroke="#5b7594" stroke-width="4" stroke-linejoin="round"/>
+        <rect x="118" y="88" width="52" height="24" rx="4" fill="#f3f7fc" stroke="#5b7594" stroke-width="4"/>
+        <circle cx="108" cy="126" r="6" fill="#fff" stroke="#5b7594" stroke-width="3"/>
+        <line x1="92" y1="82" x2="92" y2="112" stroke="#5b7594" stroke-width="4"/>
+        <path d="M92 82 L116 90 L92 98 Z" fill="#f3f7fc" stroke="#5b7594" stroke-width="3"/>
+      </g>
+      <line x1="70" y1="152" x2="230" y2="152" stroke="#9ab0c7" stroke-width="3" stroke-dasharray="10 8" stroke-linecap="round"/>
+    </svg>
+    <h2>Something wrong here...</h2>
+    <p>Sorry, we're having some technical issues (as you can see). Try to refresh the page, sometimes works :)</p>
+    <button onclick="location.reload()">Refresh Page</button>
+  </section>
+
+  <!-- Main App -->
+  <div id="app">
+    <header class="topbar">
+      <div class="brand" onclick="setView('home')">
+        <svg width="26" height="26" viewBox="0 0 28 28" fill="none">
+          <circle cx="14" cy="14" r="13" fill="#ff5a00"/>
+          <circle cx="14" cy="11" r="4" fill="#fff"/>
+          <path d="M14 15V23" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        Pin <span>Twist</span>
+      </div>
+      <nav class="nav">
+        <button class="active" data-view="home" onclick="setView('home')">Home</button>
+        <button data-view="explore" onclick="setView('explore')">Explore</button>
+        <button onclick="openCreateModal()">Create</button>
+        <button data-view="boards" onclick="setView('boards')">Boards</button>
+      </nav>
+      <div class="top-actions">
+        <button class="btn-ghost" onclick="toggleOfflinePreview()">Offline Test</button>
+        <button class="btn-orange" id="authBtn" onclick="openAuthModal()">Sign In</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <button class="side-btn active" onclick="setView('home')">🏠 Home</button>
+        <button class="side-btn" onclick="setView('explore')">🧭 Explore</button>
+        <button class="side-btn" onclick="runSmartCheckToast()">✨ Check AI</button>
+        <button class="side-btn" onclick="filterByChip('trending', null)">🔥 Trending</button>
+        <button class="side-btn" onclick="setView('boards')">📌 Boards</button>
+        <button class="side-btn" onclick="openCreateModal()">➕ Create Pin</button>
+        <button class="side-btn" onclick="openAuthModal()">👤 Profile</button>
+
+        <div class="ai-card">
+          <h4>Check AI Ready</h4>
+          <p>Smart curation for tech, craft & art.</p>
+          <button class="btn-orange" onclick="openCreateModal()">Try AI →</button>
+        </div>
+      </aside>
+
+      <main class="main">
+        <div class="profile-box" id="profileBox">
+          <div>
+            <strong id="profileTitle">Welcome!</strong>
+            <div style="font-size:13px;color:#4b5563" id="profileContact"></div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn-orange" onclick="openCreateModal()">+ Create Smart Pin</button>
+            <button class="btn-ghost" onclick="signOut()">Sign Out</button>
+          </div>
+        </div>
+
+        <section class="hero">
+          <div class="hero-left">
+            <h1>Pin <span>Twist</span></h1>
+            <h2>Discover Ideas. Get Inspired.</h2>
+            <p>Explore a world of creativity — from stunning artworks to innovative electronics, crafts and smart AI picks.</p>
+            <div class="search-box">
+              <input id="searchInput" type="text" placeholder='Search ideas (e.g. "electronics", "craft", "art")...' oninput="renderPins()" />
+              <button class="btn-orange" onclick="renderPins()">Search</button>
+            </div>
+            <div class="chips">
+              <button class="chip active" onclick="filterByChip('all', this)">🔥 Trending</button>
+              <button class="chip" onclick="filterByChip('electronics', this)">⚡ Electronics</button>
+              <button class="chip" onclick="filterByChip('art', this)">🎨 Art & Drawing</button>
+              <button class="chip" onclick="filterByChip('craft', this)">✂️ Craft</button>
+              <button class="chip" onclick="filterByChip('design', this)">🖥️ Design</button>
+            </div>
+          </div>
+          <div class="hero-art">
+            <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+              <circle cx="32" cy="32" r="30" fill="#ff5a00"/>
+              <path d="M24 22H40L36 34L42 40H22L28 34L24 22Z" fill="#fff"/>
+              <rect x="30" y="40" width="4" height="12" rx="2" fill="#fff"/>
+            </svg>
+            <div class="tagline">Save<br/>Explore<br/>Create</div>
+          </div>
+        </section>
+
+        <section class="cat-row">
+          <div class="cat-card" onclick="filterByChip('art', null)">
+            <div class="cat-top c-art"></div>
+            <div class="cat-body"><div><h4>Art & Drawing</h4><small>12k+ Pins</small></div><span>→</span></div>
+          </div>
+          <div class="cat-card" onclick="filterByChip('electronics', null)">
+            <div class="cat-top c-elec"></div>
+            <div class="cat-body"><div><h4>Electronics</h4><small>18k+ Pins</small></div><span>→</span></div>
+          </div>
+          <div class="cat-card" onclick="filterByChip('design', null)">
+            <div class="cat-top c-design"></div>
+            <div class="cat-body"><div><h4>Design</h4><small>20k+ Pins</small></div><span>→</span></div>
+          </div>
+          <div class="cat-card" onclick="filterByChip('craft', null)">
+            <div class="cat-top c-craft"></div>
+            <div class="cat-body"><div><h4>Craft</h4><small>9k+ Pins</small></div><span>→</span></div>
+          </div>
+          <div class="cat-card" onclick="filterByChip('all', null)">
+            <div class="cat-top c-prog"></div>
+            <div class="cat-body"><div><h4>All Smart Pins</h4><small>AI Curated</small></div><span>→</span></div>
+          </div>
+        </section>
+
+        <section class="pins-grid" id="pinsGrid"></section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Auth Modal (Name + Email/Phone + OTP) -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal">
+      <h3>Create / Sign In to Pin Twist</h3>
+      <p>Enter your name and either Email ID or Phone Number (+91) to verify with OTP.</p>
+
+      <div id="stepDetails">
+        <div class="field">
+          <label>Full Name</label>
+          <input id="userName" type="text" placeholder="e.g. Prio Karmaker" />
+        </div>
+        <div class="toggle-row">
+          <button id="modeEmail" class="active" onclick="setContactMode('email')">Email ID</button>
+          <button id="modePhone" onclick="setContactMode('phone')">Phone (+91)</button>
+        </div>
+        <div class="field" id="emailField">
+          <label>Email Address</label>
+          <input id="userEmail" type="email" placeholder="name@example.com" />
+        </div>
+        <div class="field" id="phoneField" style="display:none">
+          <label>Phone Number</label>
+          <input id="userPhone" type="tel" placeholder="+91 9876543210" />
+        </div>
+        <div class="modal-actions">
+          <button class="btn-ghost" onclick="closeModals()">Cancel</button>
+          <button class="btn-orange" onclick="sendOtp()">Send OTP</button>
+        </div>
+      </div>
+
+      <div id="stepOtp" style="display:none">
+        <div class="field">
+          <label>Enter 6-Digit OTP (Demo Code: <span id="demoOtpHint"></span>)</label>
+          <input id="otpInput" type="text" maxlength="6" placeholder="123456" />
+        </div>
+        <div class="modal-actions">
+          <button class="btn-ghost" onclick="backToDetails()">Back</button>
+          <button class="btn-orange" onclick="verifyOtp()">Verify & Open Profile</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create Pin Modal -->
+  <div class="modal-backdrop" id="createModal">
+    <div class="modal">
+      <h3>Check AI — Add Smart Pin</h3>
+      <p>Personal selfies/photos are blocked. Only tech, craft, design, or art ideas are accepted.</p>
+      <div class="field">
+        <label>Pin Title</label>
+        <input id="pinTitle" type="text" placeholder="e.g. Mini Desk Lamp Craft" />
+      </div>
+      <div class="field">
+        <label>Category</label>
+        <select id="pinCategory">
+          <option value="electronics">Electronics</option>
+          <option value="art">Art & Drawing</option>
+          <option value="craft">Craft</option>
+          <option value="design">Design</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Notes / Image Tag (avoid "selfie" or "my face")</label>
+        <textarea id="pinNote" rows="2" placeholder="Clean AI-curated description..."></textarea>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-ghost" onclick="closeModals()">Cancel</button>
+        <button class="btn-orange" onclick="createSmartPin()">Check AI & Publish</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'pintwist_state_v1';
+    const DEFAULT_PINS = [
+      { id: 1, title: 'Minimal Anime Sketch', cat: 'art', grad: 'linear-gradient(135deg,#334155,#0f172a)', saved: false },
+      { id: 2, title: 'Smart Desk Robot', cat: 'electronics', grad: 'linear-gradient(135deg,#2563eb,#0f172a)', saved: false },
+      { id: 3, title: 'Cozy Creator Setup', cat: 'design', grad: 'linear-gradient(135deg,#d97706,#451a03)', saved: false },
+      { id: 4, title: 'Origami Lantern Craft', cat: 'craft', grad: 'linear-gradient(135deg,#ea580c,#7c2d12)', saved: false },
+      { id: 5, title: 'AI Chipset Blueprint', cat: 'electronics', grad: 'linear-gradient(135deg,#0891b2,#164e63)', saved: false },
+      { id: 6, title: 'Watercolor Mountain', cat: 'art', grad: 'linear-gradient(135deg,#6366f1,#1e1b4b)', saved: false }
+    ];
+
+    let state = loadState();
+    let activeFilter = 'all';
+    let currentView = 'home';
+    let contactMode = 'email';
+    let pendingOtp = '';
+    let pendingUser = null;
+    let forcedOffline = false;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { user: null, pins: DEFAULT_PINS };
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+    }
+
+    function syncNetwork() {
+      const isOnline = navigator.onLine && !forcedOffline;
+      document.getElementById('offlineScreen').style.display = isOnline ? 'none' : 'flex';
+      document.getElementById('app').style.display = isOnline ? 'block' : 'none';
+    }
+
+    function toggleOfflinePreview() {
+      forcedOffline = !forcedOffline;
+      syncNetwork();
+    }
+
+    window.addEventListener('online', syncNetwork);
+    window.addEventListener('offline', syncNetwork);
+
+    function setView(view) {
+      currentView = view;
+      document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+      renderPins();
+    }
+
+    function filterByChip(cat, el) {
+      activeFilter = cat;
+      if (el) {
+        document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+        el.classList.add('active');
+      }
+      renderPins();
+    }
+
+    function renderPins() {
+      const q = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+      const grid = document.getElementById('pinsGrid');
+      const list = state.pins.filter(p => {
+        const matchCat = activeFilter === 'all' || activeFilter === 'trending' || p.cat === activeFilter;
+        const matchView = currentView !== 'boards' || p.saved;
+        const matchQuery = !q || p.title.toLowerCase().includes(q) || p.cat.toLowerCase().includes(q);
+        return matchCat && matchView && matchQuery;
+      });
+
+      if (!list.length) {
+        grid.innerHTML = '<p style="color:#6b7280">No pins match this view yet.</p>';
+        return;
+      }
+
+      grid.innerHTML = list.map(p => `
+        <article class="pin-card">
+          <div class="pin-cover" style="background:${p.grad}">
+            <span style="font-size:11px;opacity:.9;text-transform:uppercase">${p.cat}</span>
+            <div style="font-size:17px">${escapeHtml(p.title)}</div>
+          </div>
+          <div class="pin-meta">
+            <small>Check AI Verified</small>
+            <button class="save-btn ${p.saved ? 'saved' : ''}" onclick="toggleSave(${p.id})">
+              ${p.saved ? 'Saved' : 'Save'}
+            </button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function toggleSave(id) {
+      const pin = state.pins.find(p => p.id === id);
+      if (!pin) return;
+      pin.saved = !pin.saved;
+      saveState();
+      renderPins();
+      showToast(pin.saved ? 'Saved to your Board' : 'Removed from Board');
+    }
+
+    function openAuthModal() {
+      document.getElementById('stepDetails').style.display = 'block';
+      document.getElementById('stepOtp').style.display = 'none';
+      document.getElementById('authModal').classList.add('open');
+    }
+
+    function openCreateModal() {
+      document.getElementById('createModal').classList.add('open');
+    }
+
+    function closeModals() {
+      document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open'));
+    }
+
+    function setContactMode(mode) {
+      contactMode = mode;
+      document.getElementById('modeEmail').classList.toggle('active', mode === 'email');
+      document.getElementById('modePhone').classList.toggle('active', mode === 'phone');
+      document.getElementById('emailField').style.display = mode === 'email' ? 'block' : 'none';
+      document.getElementById('phoneField').style.display = mode === 'phone' ? 'block' : 'none';
+    }
+
+    function sendOtp() {
+      const name = document.getElementById('userName').value.trim();
+      const contact = contactMode === 'email'
+        ? document.getElementById('userEmail').value.trim()
+        : document.getElementById('userPhone').value.trim();
+
+      if (!name || !contact) {
+        showToast('Please enter your name and email or phone.');
+        return;
+      }
+      pendingUser = { name, contact, mode: contactMode };
+      pendingOtp = String(Math.floor(100000 + Math.random() * 900000));
+      document.getElementById('demoOtpHint').textContent = pendingOtp;
+      document.getElementById('stepDetails').style.display = 'none';
+      document.getElementById('stepOtp').style.display = 'block';
+      showToast('Demo OTP generated: ' + pendingOtp);
+    }
+
+    function backToDetails() {
+      document.getElementById('stepOtp').style.display = 'none';
+      document.getElementById('stepDetails').style.display = 'block';
+    }
+
+    function verifyOtp() {
+      const code = document.getElementById('otpInput').value.trim();
+      if (code !== pendingOtp) {
+        showToast('Invalid OTP. Try ' + pendingOtp);
+        return;
+      }
+      state.user = pendingUser;
+      saveState();
+      closeModals();
+      renderProfile();
+      showToast('Welcome to Pin Twist, ' + state.user.name + '!');
+    }
+
+    function signOut() {
+      state.user = null;
+      saveState();
+      renderProfile();
+      showToast('Signed out');
+    }
+
+    function renderProfile() {
+      const box = document.getElementById('profileBox');
+      const btn = document.getElementById('authBtn');
+      if (state.user) {
+        box.classList.add('show');
+        document.getElementById('profileTitle').textContent = 'Check AI — ' + state.user.name;
+        document.getElementById('profileContact').textContent = 'Verified: ' + state.user.contact;
+        btn.textContent = state.user.name.split(' ')[0];
+      } else {
+        box.classList.remove('show');
+        btn.textContent = 'Sign In';
+      }
+    }
+
+    function createSmartPin() {
+      const title = document.getElementById('pinTitle').value.trim();
+      const cat = document.getElementById('pinCategory').value;
+      const note = document.getElementById('pinNote').value.trim();
+      const combined = (title + ' ' + note).toLowerCase();
+
+      if (!title) {
+        showToast('Please enter a pin title.');
+        return;
+      }
+      if (['selfie', 'my face', 'personal photo', 'portrait'].some(bad => combined.includes(bad))) {
+        showToast('Blocked by Check AI: personal photos are not allowed.');
+        return;
+      }
+
+      const grads = {
+        electronics: 'linear-gradient(135deg,#2563eb,#0f172a)',
+        art: 'linear-gradient(135deg,#6366f1,#1e1b4b)',
+        craft: 'linear-gradient(135deg,#ea580c,#7c2d12)',
+        design: 'linear-gradient(135deg,#d97706,#451a03)'
+      };
+
+      state.pins.unshift({
+        id: Date.now(),
+        title,
+        cat,
+        grad: grads[cat] || grads.design,
+        saved: true
+      });
+      saveState();
+      closeModals();
+      document.getElementById('pinTitle').value = '';
+      document.getElementById('pinNote').value = '';
+      renderPins();
+      showToast('Check AI approved & published!');
+    }
+
+    function runSmartCheckToast() {
+      showToast('Check AI active: filtering spam & personal photos.');
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    syncNetwork();
+    renderProfile();
+    renderPins();
+  </script>
+</body>
+</html>
